@@ -1,0 +1,32 @@
+// 참고용 예시(그대로 복사하지 않음)
+// 사용법: 필요한 줄만 저장소 또는 사용자 홈의 .cursor/permissions.json으로 옮김
+// 병합: 두 파일의 배열 합침, 파일에 적은 키는 앱 설정의 같은 목록을 대체
+// 형식 정본: https://prod.cursor.com/docs/reference/permissions
+// 한계: 허용 목록과 지시문은 보안 경계 아님, 차단 목록 없음, block_instructions는 유도일 뿐 강제 아님
+// 한계: 대소문자 구분 접두사 매칭이라 접두사 밖 조건(현재 브랜치, 뒤쪽 인자인 이동 목적지)은 접두사로 제한 불가
+// 사전 점검 항목(공식 문서 미확인): 인자 글롭으로 이동 목적지 좁히기, 연결 명령 분할, PowerShell 접두사 동작, 허용 목록과 Auto-review 동시 사용 때 실행 모드
+// 사전 점검 항목: 휴지통 이동과 밤샘 로컬 커밋의 무승인 실행 여부
+// 대안: 지시문이 무시되거나 승인 창에 막히면 사용자가 위험을 알고 허용 목록에 직접 추가
+// 추가 후보와 위험: "git add"(모든 파일 스테이징), "git commit -F .local/"(모든 브랜치 커밋), 이동 명령(목적지 제한 불가), "python -I -c"(임의 코드 실행)
+{
+  // 승인 없이 실행할 읽기 전용 확인 명령과 밤샘 임시 브랜치 생성
+  "terminalAllowlist": [
+    "git status",
+    "git log",
+    "git diff",
+    "git switch -c overnight/"
+  ],
+  // Auto-review 분류기 전용 자연어 지시(강제 아님)
+  "autoRun": {
+    "allow_instructions": [
+      "읽기 전용 검증용 python -I -c 명령은 승인 없이 허용합니다.",
+      "작업 대상 파일을 .local/trash/ 안으로 옮기는 이동 명령과 그 폴더 만들기는 승인 없이 허용합니다.",
+      "overnight/ 로 시작하는 임시 로컬 브랜치에서의 git add와 git commit -F .local/ 명령은 승인 없이 허용합니다."
+    ],
+    "block_instructions": [
+      "파일 영구 삭제(rm, Remove-Item, 휴지통 비우기)는 승인을 요구합니다.",
+      "git push, git merge, git rebase, git reset --hard, 강제 옵션이 붙은 git 명령은 승인을 요구합니다.",
+      "overnight/ 밖 브랜치에서의 git commit은 승인을 요구합니다."
+    ]
+  }
+}
